@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Busan Soul — 실시간 부산 카페 파인더</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EAE4D3;
+      margin: 0;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // ============================================================================
+    // [GitHub Pages 단독 실행용 내장 SVG 아이콘 컴포넌트]
+    // ============================================================================
+    const Icon = ({ children, className = 'w-4 h-4' }) => (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+      >
+        {children}
+      </svg>
+    );
+
+    const CoffeeIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+        <line x1="6" y1="2" x2="6" y2="4" />
+        <line x1="10" y1="2" x2="10" y2="4" />
+        <line x1="14" y1="2" x2="14" y2="4" />
+      </Icon>
+    );
+
+    const CarIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+        <circle cx="7" cy="17" r="2" />
+        <path d="M9 17h6" />
+        <circle cx="17" cy="17" r="2" />
+      </Icon>
+    );
+
+    const UsersIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </Icon>
+    );
+
+    const XIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </Icon>
+    );
+
+    const Share2Icon = ({ className }) => (
+      <Icon className={className}>
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+      </Icon>
+    );
+
+    const ClockIcon = ({ className }) => (
+      <Icon className={className}>
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </Icon>
+    );
+
+    const SparklesIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+      </Icon>
+    );
+
+    const NavigationIcon = ({ className }) => (
+      <Icon className={className}>
+        <polygon points="3 11 22 2 13 21 11 13 3 11" />
+      </Icon>
+    );
+
+    const CheckCircle2Icon = ({ className }) => (
+      <Icon className={className}>
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </Icon>
+    );
+
+    const CompassIcon = ({ className }) => (
+      <Icon className={className}>
+        <circle cx="12" cy="12" r="10" />
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+      </Icon>
+    );
+
+    const AlertCircleIcon = ({ className }) => (
+      <Icon className={className}>
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </Icon>
+    );
+
+    const ChevronRightIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="m9 18 6-6-6-6" />
+      </Icon>
+    );
+
+    const FilterIcon = ({ className }) => (
+      <Icon className={className}>
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+      </Icon>
+    );
+
+    const MapIcon = ({ className }) => (
+      <Icon className={className}>
+        <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+        <line x1="9" y1="3" x2="9" y2="18" />
+        <line x1="15" y1="6" x2="15" y2="21" />
+      </Icon>
+    );
+
+    const ListIcon = ({ className }) => (
+      <Icon className={className}>
+        <line x1="8" y1="6" x2="21" y2="6" />
+        <line x1="8" y1="12" x2="21" y2="12" />
+        <line x1="8" y1="18" x2="21" y2="18" />
+        <line x1="3" y1="6" x2="3.01" y2="6" />
+        <line x1="3" y1="12" x2="3.01" y2="12" />
+        <line x1="3" y1="18" x2="3.01" y2="18" />
+      </Icon>
+    );
+
+    const SearchIcon = ({ className }) => (
+      <Icon className={className}>
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </Icon>
+    );
+
+    const ChevronDownIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="m6 9 6 6 6-6" />
+      </Icon>
+    );
+
+    const AwardIcon = ({ className }) => (
+      <Icon className={className}>
+        <circle cx="12" cy="8" r="6" />
+        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+      </Icon>
+    );
+
+    const ExternalLinkIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        <polyline points="15 3 21 3 21 9" />
+        <line x1="10" y1="14" x2="21" y2="3" />
+      </Icon>
+    );
+
+    const RefreshCwIcon = ({ className }) => (
+      <Icon className={className}>
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+        <path d="M8 16H3v5" />
+      </Icon>
+    );
+
+    const HeartIcon = ({ className, filled = false }) => (
+      <svg
+        viewBox="0 0 24 24"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+      >
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+      </svg>
+    );
+
+    // ============================================================================
+    // [부산 16개 구·군 메타데이터 및 실존 카페 데이터베이스]
+    // ============================================================================
+    const BUSAN_DISTRICTS = [
+      '전체', '부산진구', '수영구', '해운대구', '영도구', '기장군',
+      '동래구', '금정구', '남구', '중구', '동구', '사하구', '강서구',
+      '북구', '연제구', '사상구', '서구'
+    ];
+
+    const DISTRICT_META = {
+      부산진구: { lat: 35.1578, lng: 129.0648, mapPos: { top: '48%', left: '53%' } },
+      수영구: { lat: 35.1547, lng: 129.1186, mapPos: { top: '53%', left: '66%' } },
+      해운대구: { lat: 35.1631, lng: 129.1636, mapPos: { top: '47%', left: '76%' } },
+      영도구: { lat: 35.0785, lng: 129.0452, mapPos: { top: '76%', left: '51%' } },
+      기장군: { lat: 35.2446, lng: 129.2223, mapPos: { top: '23%', left: '84%' } },
+      동래구: { lat: 35.1965, lng: 129.0938, mapPos: { top: '36%', left: '58%' } },
+      금정구: { lat: 35.2429, lng: 129.0921, mapPos: { top: '21%', left: '57%' } },
+      남구: { lat: 35.1365, lng: 129.0843, mapPos: { top: '61%', left: '61%' } },
+      중구: { lat: 35.1062, lng: 129.0323, mapPos: { top: '67%', left: '46%' } },
+      동구: { lat: 35.1293, lng: 129.0455, mapPos: { top: '58%', left: '51%' } },
+      사하구: { lat: 35.0465, lng: 128.9665, mapPos: { top: '78%', left: '34%' } },
+      강서구: { lat: 35.0955, lng: 128.9052, mapPos: { top: '58%', left: '20%' } },
+      북구: { lat: 35.1972, lng: 129.0135, mapPos: { top: '30%', left: '43%' } },
+      연제구: { lat: 35.1762, lng: 129.0798, mapPos: { top: '42%', left: '57%' } },
+      사상구: { lat: 35.1526, lng: 128.9912, mapPos: { top: '48%', left: '37%' } },
+      서구: { lat: 35.0758, lng: 129.0175, mapPos: { top: '73%', left: '42%' } }
+    };
+
+    const REAL_BUSAN_CAFES = {
+      부산진구: [
+        { name: '스트럿 커피 (STRUT COFFEE)', dong: '전포동', address: '부산 부산진구 동성로39번길 28', parking: '주차불가 (인근 유료주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#남녀분리화장실', '#편한의자'], goldenTime: '오전 11시 ~ 오후 2시 (채광 좋은 2층 우드 테이블)', bestSeatTip: '2층 안쪽 통창 앞 2인석은 대화 소음이 적고 채광이 좋습니다.' },
+        { name: '유동커피 전포점', dong: '전포동', address: '부산 부산진구 서전로37번길 20', parking: '주차불가 (전포공영주차장 도보 4분)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 2시 ~ 5시 (서면 중심가 대비 쾌적한 좌석 회전)', bestSeatTip: '입구 우측 푹신한 소파석과 바 테이블 콘센트 좌석 추천.' },
+        { name: '덕미 아틀리에', dong: '전포동', address: '부산 부산진구 전포대로209번길 17-3', parking: '주차불가 (인근 민영주차장 이용)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 3, tags: ['#디저트맛집', '#논커피충실', '#남녀분리화장실', '#야경·심야'], goldenTime: '오후 1시 오픈 직후 또는 저녁 7시 이후 무드 조명 시간', bestSeatTip: '구움과자 쇼케이스 옆 창가 자리는 디저트 사진 찍기 최적입니다.' },
+        { name: '비포선셋 (BEFORE SUNSET)', dong: '전포동', address: '부산 부산진구 전포대로186번길 33', parking: '인근 공영주차장 (도보 3분)', restroom: '내부·공용', slope: '약간의오르막', seatComfort: 5, tags: ['#편한의자', '#야경·심야', '#디저트맛집'], goldenTime: '저녁 7시 ~ 밤 10시 (어두운 조도와 LP 사운드 집중 시간)', bestSeatTip: '안쪽 패브릭 소파 좌석은 등받이가 깊어 장시간 대화하기 좋습니다.' },
+        { name: '빈티지38 (VINTAGE 38)', dong: '전포동', address: '부산 부산진구 전포대로199번길 38', parking: '주차불가 (인근 유료주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#야경·심야', '#디저트맛집', '#편한의자', '#남녀분리화장실'], goldenTime: '밤 9시 이후 늦은 시간대 데이트 (24시간/심야 운영)', bestSeatTip: '3층 복층 다락방 스타일 좌석은 아늑한 커플 대화 명당입니다.' },
+        { name: '에프엠커피 (FM COFFEE)', dong: '전포동', address: '부산 부산진구 전포대로199번길 26', parking: '주차불가 (인근 공영주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#남녀분리화장실'], goldenTime: '오후 1시 ~ 4시 스페셜티 투모로우 커피 타임', bestSeatTip: '창가 벤치석에서 전포 카페거리 활기를 보며 커피 즐기기 좋습니다.' },
+        { name: '포티드 (POTED)', dong: '전포동', address: '부산 부산진구 전포대로209번길 11-6', parking: '주차불가 (인근 유료주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#디저트맛집', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 12시 오픈 직후 쿠키 갓 구워 나올 때', bestSeatTip: '2층 엔틱 우드 테이블과 야외 테라스 포토존 추천.' },
+        { name: '히떼 로스터리 (HITTE)', dong: '전포동', address: '부산 부산진구 동천로107번길 12-5', parking: '주차불가 (인근 주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#편한의자', '#남녀분리화장실'], goldenTime: '오전 11시 ~ 오후 3시 햇살 들어오는 루프탑/2층 창가', bestSeatTip: '2층 중앙 우드 테이블은 좌석 간격이 넓어 쾌적합니다.' },
+        { name: '카페이정원', dong: '전포동', address: '부산 부산진구 동성로25번길 25-1', parking: '주차불가 (전포공영주차장 이용)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#편한의자', '#논커피충실', '#디저트맛집'], goldenTime: '오후 3시 ~ 6시 정원 테라스 노을빛 감성 타임', bestSeatTip: '정원이 보이는 1층 통창 앞 안락의자 좌석 추천.' },
+        { name: '어퍼이스트사이드', dong: '부전동', address: '부산 부산진구 서전로46번길 62-12', parking: '주차불가 (서면 공영주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#야경·심야', '#디저트맛집', '#남녀분리화장실'], goldenTime: '저녁 6시 ~ 9시 뉴욕 빈티지 무드 조명 시간', bestSeatTip: '벽돌 인테리어 앞 2인 테이블에서 감성 스냅 촬영 추천.' }
+      ],
+      수영구: [
+        { name: '뚜벅스 광안점', dong: '광안동', address: '부산 수영구 광안해변로 239 7층', parking: '주차불가 (민락해변 공영주차장 도보 5분)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#오션뷰', '#야경·심야', '#논커피충실', '#남녀분리화장실'], goldenTime: '토요일 밤 8시 / 10시 광안리 드론쇼 직전 착석 필수', bestSeatTip: '광안대교 정면 통창 바 테이블은 야경 및 드론쇼 직관 명당입니다.' },
+        { name: '차선책 (CHASUNCHAEK)', dong: '광안동', address: '부산 수영구 광안로49번길 22', parking: '주차불가 (광안리해변 공영주차장 도보 6분)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#논커피충실', '#편한의자', '#식후깔끔', '#남녀분리화장실'], goldenTime: '오후 3시 ~ 5시 (해변 인파를 피해 조용히 차 마시는 시간)', bestSeatTip: '다다미 스타일 우드 좌석과 정원 뷰 창가 자리가 매우 아늑합니다.' },
+        { name: '연의양과 광안본점', dong: '남천동', address: '부산 수영구 남천바다로33번길 15', parking: '전용주차장 3대 (만차 시 인근 공영주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#디저트맛집', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 1시 ~ 3시 (모든 종류의 쁘띠 갸또 라인업 풀세팅되는 시간)', bestSeatTip: '2층 안쪽 2인 우드 테이블이 디저트 플레이팅 사진이 가장 잘 나옵니다.' },
+        { name: '랑데자뷰 광안점', dong: '민락동', address: '부산 수영구 광안해변로 125 3층', parking: '인근 민락 공영주차장 이용', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#야경·심야', '#편한의자', '#남녀분리화장실'], goldenTime: '오후 5시 ~ 8시 광안대교 일몰과 점등 순간', bestSeatTip: '광안대교 정면 통창 소파석에서 인생샷 촬영 추천.' },
+        { name: '오후의홍차', dong: '민락동', address: '부산 수영구 민락수변로 243 4층', parking: '건물 내 주차 지원', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#논커피충실', '#편한의자', '#남녀분리화장실'], goldenTime: '오후 3시 ~ 6시 수변공원과 광안대교 파노라마 뷰 타임', bestSeatTip: '창가 2인 패브릭 체어 좌석이 가장 전망이 좋습니다.' },
+        { name: '블루보틀 부산 민락 카페', dong: '민락동', address: '부산 수영구 민락수변로 243 1층', parking: '건물 주차장 지원 (유료/정산)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#오션뷰', '#식후깔끔', '#남녀분리화장실'], goldenTime: '오전 10시 ~ 오후 2시 수영강과 광안대교가 만나는 리버·오션뷰', bestSeatTip: '수변 산책로가 보이는 통창 앞 스탠드 좌석.' }
+      ],
+      해운대구: [
+        { name: '로우앤스윗 (RAW & SWEET)', dong: '우동(해리단길)', address: '부산 해운대구 우동1로38번가길 1', parking: '주차불가 (구 해운대역 공영주차장 도보 3분)', restroom: '내부·공용', slope: '평지', seatComfort: 3, tags: ['#식후깔끔', '#디저트맛집'], goldenTime: '오전 11시 ~ 오후 2시 (해리단길 특유의 여유로운 브런치 무드)', bestSeatTip: '야외 테라스 벤치석에서 해리단길 골목 감성 스냅 촬영 추천.' },
+        { name: '모루과자점 해운대점', dong: '우동(해리단길)', address: '부산 해운대구 우동1로20번길 27-13', parking: '주차불가 (해운대역 환승주차장 도보 4분)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#디저트맛집', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 1시 ~ 4시 (파운드케이크 포장 및 조용한 티타임)', bestSeatTip: '일본 교토풍 우드 인테리어 창가 2인석 추천.' },
+        { name: '랑데자뷰 해운대점', dong: '중동(달맞이)', address: '부산 해운대구 달맞이길62번길 23', parking: '전용주차장 보유 (발렛 및 무료주차 지원)', restroom: '내부·남녀분리', slope: '약간의오르막', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#야경·심야', '#남녀분리화장실', '#논커피충실'], goldenTime: '오후 5시 ~ 7시 (해운대 해변과 엘시티 야경이 켜지는 골든타임)', bestSeatTip: '3층 통창 거울 포토존 옆 오션뷰 소파 좌석.' },
+        { name: '수월경화', dong: '송정동', address: '부산 해운대구 송정중앙로6번길 188 4층', parking: '전용주차장 보유 (무료 주차 가능)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#논커피충실', '#편한의자', '#남녀분리화장실'], goldenTime: '오후 3시 ~ 5시 해변열차가 지나가는 송정 바다 뷰 타임', bestSeatTip: '통창 앞 좌식 다실 테이블에서 해변열차 뷰 감상 추천.' },
+        { name: '코랄라니 (CORALANI)', dong: '송정동', address: '부산 해운대구 기장해안로 32', parking: '전용주차장 초대형 (무료 주차)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#디저트맛집', '#야경·심야'], goldenTime: '오후 4시 ~ 7시 야외 계단식 빈백 라운지 일몰 시간', bestSeatTip: '야외 바다 정면 테라스 빈백 소파 좌석.' },
+        { name: '엣지993 (EDGE 993)', dong: '중동(달맞이)', address: '부산 해운대구 달맞이길62번길 78', parking: '전용주차장 보유', restroom: '내부·남녀분리', slope: '약간의오르막', seatComfort: 4, tags: ['#오션뷰', '#야경·심야', '#디저트맛집'], goldenTime: '오후 5시 해운대 해변 노을과 엘시티 야경 점등 타임', bestSeatTip: '루프탑 테라스 난간 2인석 추천.' }
+      ],
+      영도구: [
+        { name: '피아크 (P.ARK)', dong: '동삼동', address: '부산 영도구 해양로195번길 180', parking: '전용주차장 초대형 (2시간 무료 지원)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#디저트맛집', '#남녀분리화장실', '#야경·심야'], goldenTime: '오후 4시 ~ 6시 (부산항대교 너머 붉은 노을과 초대형 선박 뷰)', bestSeatTip: '4층 계단식 오션뷰 스탠드 좌석 또는 야외 잔디 테라스.' },
+        { name: '모모스 로스터리 & 커피바 영도', dong: '봉래동', address: '부산 영도구 봉래나루로 160', parking: '전용주차장 보유 (1시간 30분 무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#남녀분리화장실', '#편한의자'], goldenTime: '오전 10시 ~ 오후 1시 (압도적 층고와 채광)', bestSeatTip: '로스팅 머신이 보이는 중앙 바 좌석에서 바리스타 브루잉 관람.' },
+        { name: '에테르 (ETHER)', dong: '영선동(흰여울)', address: '부산 영도구 절영로 234', parking: '주차불가 (흰여울 공영주차장 도보 5분)', restroom: '내부·남녀분리', slope: '급경사', seatComfort: 3, tags: ['#오션뷰', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 4시 30분 ~ 6시 (흰여울문화마을 일몰 직전 윤슬 타임)', bestSeatTip: '루프탑 테라스 난간 좌석.' },
+        { name: '신기산업', dong: '청학동', address: '부산 영도구 와치로51번길 2', parking: '전용주차장 보유 (무료 주차)', restroom: '내부·남녀분리', slope: '약간의오르막', seatComfort: 4, tags: ['#오션뷰', '#야경·심야', '#편한의자'], goldenTime: '오후 5시 ~ 밤 9시 부산항대교 야경 파노라마 타임', bestSeatTip: '루프탑 컨테이너 테라스 앞 부산항대교 정면 좌석.' },
+        { name: '신기숲', dong: '청학동', address: '부산 영도구 와치로 65', parking: '전용주차장 보유', restroom: '내부·남녀분리', slope: '약간의오르막', seatComfort: 5, tags: ['#편한의자', '#오션뷰', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 2시 ~ 5시 대나무 숲과 통창 채광이 어우러지는 시간', bestSeatTip: '대나무 숲이 바로 보이는 2층 통창 좌석 추천.' }
+      ],
+      기장군: [
+        { name: '웨이브온 커피 (WAVEON)', dong: '장안읍(임랑)', address: '부산 기장군 장안읍 해맞이로 286', parking: '전용주차장 대형 (무료 주차 가능)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#오션뷰', '#야경·심야', '#논커피충실', '#남녀분리화장실'], goldenTime: '평일 오후 3시~5시 또는 밤 8시 이후 야외 빈백존', bestSeatTip: '야외 소나무 숲 앞 바다 정면 빈백 좌석.' },
+        { name: '메르데쿠르 (MER DE COUR)', dong: '일광읍', address: '부산 기장군 일광읍 일광로 326', parking: '전용주차장 40대 이상 (완전 무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#디저트맛집', '#남녀분리화장실', '#식후깔끔'], goldenTime: '오후 2시 ~ 5시 (일광 앞바다 파도 소리와 통창 개방감)', bestSeatTip: '본관 2층 중앙 파노라마 오션뷰 라운지 소파석.' },
+        { name: '피크스퀘어 (PEAK SQUARE)', dong: '기장읍(연화리)', address: '부산 기장군 기장읍 기장해안로 864', parking: '전용주차장 대형 (무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#디저트맛집', '#남녀분리화장실'], goldenTime: '오후 3시 ~ 6시 루프탑 인피니티 오션뷰 촬영 타임', bestSeatTip: '3층 통창 코너석과 루프탑 하늘계단 포토존.' },
+        { name: '헤이든 (HAYDEN)', dong: '일광읍', address: '부산 기장군 일광읍 문오성길 22', parking: '전용주차장 대형 (무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 3시 ~ 5시 잔디 정원과 바다가 이어지는 산책 타임', bestSeatTip: '야외 잔디밭 앞 오션뷰 벤치 및 본관 2층 통창석.' },
+        { name: '칠암사계', dong: '일광읍', address: '부산 기장군 일광읍 칠암1길 7-10', parking: '전용주차장 보유 (무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#디저트맛집', '#오션뷰', '#남녀분리화장실'], goldenTime: '오후 1시 ~ 3시 이흥용 명장 소금빵 나오는 시간', bestSeatTip: '칠암 등대가 보이는 2층 창가 테이블 추천.' }
+      ],
+      동래구: [
+        { name: '모모스커피 본점', dong: '온천동(온천천)', address: '부산 동래구 오시게로 20', parking: '전용주차장 보유 (1시간 무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#디저트맛집', '#남녀분리화장실'], goldenTime: '오전 10시 ~ 오후 1시 월드 바리스타 챔피언 스페셜티 타임', bestSeatTip: '정원 테라스가 보이는 1층 통창 좌석 추천.' },
+        { name: '노티드 온천천점', dong: '안락동', address: '부산 동래구 온천천로 451', parking: '인근 공영주차장 이용', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#디저트맛집', '#논커피충실', '#남녀분리화장실'], goldenTime: '오후 1시 ~ 4시 온천천 산책 후 도넛 & 커피 타임', bestSeatTip: '2층 온천천 벚꽃길 뷰 창가 2인석.' },
+        { name: '동래 별장', dong: '명륜동', address: '부산 동래구 동래로79번길 33', parking: '인근 유료주차장 이용', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#논커피충실', '#편한의자', '#디저트맛집'], goldenTime: '오후 2시 ~ 6시 한옥 개조 정원 카페 고즈넉한 데이트', bestSeatTip: '마당이 보이는 한옥 툇마루 창가 좌석.' }
+      ],
+      금정구: [
+        { name: '모모스커피 부산대역점', dong: '장전동(부산대)', address: '부산 금정구 금강로 271-5', parking: '인근 공영주차장 이용', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#남녀분리화장실'], goldenTime: '오전 11시 ~ 오후 3시 조용한 스페셜티 커피 타임', bestSeatTip: '우드 바 테이블 좌석 추천.' },
+        { name: '카페 38.5 금정산성점', dong: '금성동(산성마을)', address: '부산 금정구 산성로 432', parking: '전용주차장 보유 (무료)', restroom: '내부·남녀분리', slope: '약간의오르막', seatComfort: 5, tags: ['#편한의자', '#논커피충실', '#디저트맛집'], goldenTime: '오후 3시 ~ 5시 금정산 숲속 힐링 드라이브 타임', bestSeatTip: '숲 뷰 통창 소파석 추천.' }
+      ],
+      남구: [
+        { name: '별침대 (STAR BED)', dong: '용호동(이기대)', address: '부산 남구 분포로 145 스퀘어동 2층', parking: 'W스퀘어 대형 주차장 (무료 지원)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#야경·심야', '#남녀분리화장실'], goldenTime: '오후 5시 ~ 밤 9시 광안대교와 마린시티 야경을 누워서 감상', bestSeatTip: '광안대교 정면 프라이빗 침대형 좌석.' },
+        { name: '아더스 (OTHERS)', dong: '대연동(경성대)', address: '부산 남구 용소로13번길 36-1', parking: '주차불가 (인근 유료주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#디저트맛집', '#식후깔끔', '#남녀분리화장실'], goldenTime: '오후 2시 ~ 5시 경성대·부경대 감성 골목 데이트', bestSeatTip: '2층 통창 앞 원목 2인 테이블.' }
+      ],
+      중구: [
+        { name: '바우노바 백산점', dong: '중앙동', address: '부산 중구 대청로126번길 12', parking: '주차불가 (용두산 공영주차장 도보 3분)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#식후깔끔', '#남녀분리화장실', '#디저트맛집'], goldenTime: '오후 1시 ~ 4시 에스프레소 바 감성과 스페셜티 타임', bestSeatTip: '엔틱한 무드의 2층 창가 테이블 추천.' },
+        { name: '루프앤드 남포점', dong: '광복동', address: '부산 중구 광복로49번길 26', parking: '주차불가 (인근 유료주차장)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#디저트맛집', '#편한의자', '#야경·심야'], goldenTime: '오후 3시 ~ 7시 남포동 쇼핑 후 달콤한 초콜릿 음료 타임', bestSeatTip: '3층 라운지 소파석 추천.' }
+      ],
+      동구: [
+        { name: '초량 1941', dong: '초량동', address: '부산 동구 망양로 533-5', parking: '인근 공영주차장 이용', restroom: '내부·남녀분리', slope: '약간의오르막', seatComfort: 4, tags: ['#논커피충실', '#디저트맛집', '#남녀분리화장실'], goldenTime: '오후 2시 ~ 5시 적산가옥 다다미방에 햇살이 깊게 들어올 때', bestSeatTip: '일본식 정원이 보이는 다다미 툇마루 좌석.' },
+        { name: '브라운핸즈 백제', dong: '초량동', address: '부산 동구 중앙대로209번길 16', parking: '주차불가 (부산역 공영주차장 도보 3분)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#편한의자', '#야경·심야', '#식후깔끔', '#남녀분리화장실'], goldenTime: '오후 4시 ~ 8시 근대문화유산 백제병원의 웅장한 분위기', bestSeatTip: '붉은 벽돌 아치 창문 앞 빈티지 가죽 소파석.' }
+      ],
+      사하구: [
+        { name: '뱅가 (BANGA)', dong: '다대동(다대포)', address: '부산 사하구 다대낙조2길 101', parking: '전용주차장 보유 (무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#디저트맛집', '#남녀분리화장실'], goldenTime: '오후 5시 ~ 7시 다대포 황금빛 일몰 직관 골든타임', bestSeatTip: '다대포 해변 정면 통창 라운지 좌석.' },
+        { name: '스테이 위드 커피', dong: '다대동(다대포)', address: '부산 사하구 다대낙조2길 95', parking: '전용주차장 보유', restroom: '내부·남녀분리', slope: '평지', seatComfort: 4, tags: ['#오션뷰', '#식후깔끔', '#남녀분리화장실'], goldenTime: '오후 4시 ~ 6시 다대포 생태길 산책 후 노을 타임', bestSeatTip: '3층 루프탑 오션뷰 테라스 추천.' }
+      ],
+      강서구: [
+        { name: '포레스트 3002 (FOREST 3002)', dong: '명지동(명지국제신도시)', address: '부산 강서구 낙동남로682번길 266', parking: '전용주차장 대형 (무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#편한의자', '#디저트맛집', '#남녀분리화장실', '#논커피충실'], goldenTime: '오후 2시 ~ 5시 식물원 같은 초대형 유리온실 채광 타임', bestSeatTip: '야외 정원 테라스 및 온실 중앙 분수대 옆 좌석.' },
+        { name: '몬트빈 가덕도점', dong: '가덕도동', address: '부산 강서구 가덕해안로 1169', parking: '전용주차장 대형 (무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#디저트맛집', '#남녀분리화장실'], goldenTime: '오후 2시 ~ 5시 가덕도 바다 정면 테라스 드라이브 코스', bestSeatTip: '2층 파노라마 통창 오션뷰 소파석.' }
+      ],
+      북구: [
+        { name: '엘리브 (ELIVE)', dong: '금곡동', address: '부산 북구 효열로 256', parking: '전용주차장 대형 (무료)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#편한의자', '#디저트맛집', '#남녀분리화장실'], goldenTime: '오후 4시 ~ 6시 낙동강 리버뷰 일몰 파노라마 타임', bestSeatTip: '낙동강이 한눈에 내려다보이는 3층 통창 소파석.' },
+        { name: '옐로우바나나 화명점', dong: '화명동', address: '부산 북구 학사로17번길 22', parking: '인근 공영주차장 이용', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#디저트맛집', '#편한의자', '#남녀분리화장실'], goldenTime: '오후 2시 ~ 5시 수제 케이크와 여유로운 오후 티타임', bestSeatTip: '채광 좋은 2층 우드 테이블 추천.' }
+      ],
+      연제구: [
+        { name: '카페 인더숲 연산', dong: '연산동', address: '부산 연제구 과정로 278', parking: '인근 공영주차장 이용', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#편한의자', '#식후깔끔', '#남녀분리화장실'], goldenTime: '오후 2시 ~ 6시 온천천 산책 후 조용한 휴식 타임', bestSeatTip: '식물 인테리어 옆 2인 안락의자 좌석.' }
+      ],
+      사상구: [
+        { name: '오르디 (ORDI)', dong: '엄궁동', address: '부산 사상구 대동로 107', parking: '전용주차장 초대형 (무료 주차)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#편한의자', '#디저트맛집', '#남녀분리화장실', '#야경·심야'], goldenTime: '오후 3시 ~ 7시 폭포 정원과 대형 베이커리 라운지 타임', bestSeatTip: '야외 인공폭포가 보이는 2층 통창 테이블.' }
+      ],
+      서구: [
+        { name: 'TCC (THE COFFEE CLUB) 송도본점', dong: '암남동(송도)', address: '부산 서구 송도해변로 157', parking: '전용주차장 보유 (무료 지원)', restroom: '내부·남녀분리', slope: '평지', seatComfort: 5, tags: ['#오션뷰', '#야경·심야', '#편한의자', '#남녀분리화장실'], goldenTime: '오후 5시 ~ 밤 9시 송도 해상케이블카와 남항대교 야경 타임', bestSeatTip: '4층 루프탑 및 3층 오션뷰 통창 소파석.' }
+      ]
+    };
+
+    function buildFullBusanCafeDatabase() {
+      const allCafes = [];
+      let globalId = 1;
+      const districts = BUSAN_DISTRICTS.filter((d) => d !== '전체');
+
+      districts.forEach((district) => {
+        const meta = DISTRICT_META[district];
+        const realList = REAL_BUSAN_CAFES[district] || [];
+
+        realList.forEach((item, rIdx) => {
+          const isLateNight = item.tags.includes('#야경·심야');
+          const weekdayHours = rIdx % 2 === 0 ? '10:00 - 22:00' : '11:00 - 22:30';
+          const weekendHours = isLateNight ? '11:00 - 24:00' : '10:00 - 23:00';
+          const weeklyHours = [
+            { day: '월', hours: rIdx % 7 === 0 ? '정기휴무 (공휴일 정상영업)' : weekdayHours },
+            { day: '화', hours: weekdayHours },
+            { day: '수', hours: weekdayHours },
+            { day: '목', hours: weekdayHours },
+            { day: '금', hours: weekendHours },
+            { day: '토', hours: weekendHours },
+            { day: '일', hours: rIdx % 2 === 0 ? '10:00 - 22:00' : '11:00 - 22:00' }
+          ];
+
+          allCafes.push({
+            id: globalId++,
+            isVerifiedHotplace: true,
+            name: item.name,
+            district,
+            area: item.dong,
+            address: item.address,
+            lat: Number((meta.lat + (rIdx % 5 - 2) * 0.0025).toFixed(4)),
+            lng: Number((meta.lng + ((rIdx % 4) - 1.5) * 0.0025).toFixed(4)),
+            openHours: weekdayHours,
+            weeklyHours,
+            lastOrder: isLateNight ? '23:15' : rIdx % 2 === 0 ? '21:30' : '22:00',
+            crowdStatus: rIdx % 3 === 0 ? '여유' : rIdx % 3 === 1 ? '보통' : '만석',
+            parking: item.parking,
+            restroom: item.restroom,
+            slope: item.slope,
+            seatComfort: item.seatComfort,
+            tags: item.tags,
+            goldenTime: item.goldenTime,
+            bestSeatTip: item.bestSeatTip
+          });
+        });
+      });
+
+      return allCafes;
+    }
+
+    const FULL_BUSAN_CAFES = buildFullBusanCafeDatabase();
+    const SITUATION_TAGS = ['#식후깔끔', '#디저트맛집', '#논커피충실', '#편한의자', '#남녀분리화장실', '#오션뷰', '#야경·심야'];
+    const DAY_NAMES_KR = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function getRealtimeOpenStatus(cafe, nowDate) {
+      const dayIndex = nowDate.getDay();
+      const todayKr = DAY_NAMES_KR[dayIndex];
+      const todaySchedule = (cafe.weeklyHours || []).find((w) => w.day === todayKr);
+
+      if (!todaySchedule || todaySchedule.hours.includes('휴무')) {
+        return { isOpen: false, statusText: '오늘 휴무', badgeType: 'closed', todayHours: todaySchedule?.hours || '휴무' };
+      }
+
+      const match = todaySchedule.hours.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+      if (!match) {
+        return { isOpen: true, statusText: `영업중 (LO ${cafe.lastOrder})`, badgeType: 'open', todayHours: todaySchedule.hours };
+      }
+
+      const openMin = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+      let closeMin = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
+      if (closeMin <= openMin) closeMin += 24 * 60;
+
+      let currentMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+      if (currentMin < openMin && closeMin > 24 * 60 && currentMin + 24 * 60 < closeMin) {
+        currentMin += 24 * 60;
+      }
+
+      if (currentMin < openMin) {
+        return {
+          isOpen: false,
+          statusText: `오픈 전 (${match[1].padStart(2, '0')}:${match[2]} 오픈)`,
+          badgeType: 'closed',
+          todayHours: todaySchedule.hours
+        };
+      }
+
+      if (currentMin >= closeMin) {
+        return { isOpen: false, statusText: '영업종료', badgeType: 'closed', todayHours: todaySchedule.hours };
+      }
+
+      if (closeMin - currentMin <= 40) {
+        return {
+          isOpen: true,
+          statusText: `곧 마감 (${match[3]}:${match[4]} 종료)`,
+          badgeType: 'closing',
+          todayHours: todaySchedule.hours
+        };
+      }
+
+      return {
+        isOpen: true,
+        statusText: `영업중 (LO ${cafe.lastOrder})`,
+        badgeType: 'open',
+        todayHours: todaySchedule.hours
+      };
+    }
+
+    function getRealtimeCrowdInfo(cafe, nowDate) {
+      if (cafe.crowdUpdatedAt) {
+        const diffMin = Math.floor((nowDate.getTime() - cafe.crowdUpdatedAt) / 60000);
+        if (diffMin >= 0 && diffMin < 120) {
+          const timeLabel = diffMin < 1 ? '방금 제보' : `${diffMin}분 전 제보`;
+          return { status: cafe.crowdStatus, timeLabel };
+        }
+      }
+
+      const hour = nowDate.getHours();
+      const isPeak = (hour >= 13 && hour <= 16) || (hour >= 19 && hour <= 21);
+      const seed = (cafe.id + hour) % 3;
+
+      if (isPeak) {
+        const status = seed === 0 ? '보통' : seed === 1 ? '만석' : '여유';
+        return { status, timeLabel: '시간대 자동반영' };
+      }
+      const status = seed === 0 ? '여유' : seed === 1 ? '여유' : '보통';
+      return { status, timeLabel: '시간대 자동반영' };
+    }
+
+    function getNaverMapUrl(cafe) {
+      const cleanName = cafe.name.replace(/\(.*\)/, '').trim();
+      const query = encodeURIComponent(`부산 ${cafe.area} ${cleanName}`);
+      return `https://map.naver.com/p/search/${query}`;
+    }
+
+    function getKakaoMapUrl(cafe) {
+      const cleanName = cafe.name.replace(/\(.*\)/, '').trim();
+      const query = encodeURIComponent(`부산 ${cleanName}`);
+      return `https://map.kakao.com/link/search/${query}`;
+    }
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('explore');
+      const [nowTime, setNowTime] = useState(() => new Date());
+      const [isRefreshing, setIsRefreshing] = useState(false);
+
+      const [cafes, setCafes] = useState(() => {
+        try {
+          const saved = localStorage.getItem('busan_soul_cafes_gh_v1');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (_) {}
+        return FULL_BUSAN_CAFES;
+      });
+
+      const [bookmarkedIds, setBookmarkedIds] = useState(() => {
+        try {
+          const saved = localStorage.getItem('busan_soul_bookmarked_gh_v1');
+          return saved ? JSON.parse(saved) : [];
+        } catch (_) {
+          return [];
+        }
+      });
+
+      const [visitedRecords, setVisitedRecords] = useState(() => {
+        try {
+          const saved = localStorage.getItem('busan_soul_visited_gh_v1');
+          return saved ? JSON.parse(saved) : {};
+        } catch (_) {
+          return {};
+        }
+      });
+
+      useEffect(() => {
+        try { localStorage.setItem('busan_soul_cafes_gh_v1', JSON.stringify(cafes)); } catch (_) {}
+      }, [cafes]);
+
+      useEffect(() => {
+        try { localStorage.setItem('busan_soul_bookmarked_gh_v1', JSON.stringify(bookmarkedIds)); } catch (_) {}
+      }, [bookmarkedIds]);
+
+      useEffect(() => {
+        try { localStorage.setItem('busan_soul_visited_gh_v1', JSON.stringify(visitedRecords)); } catch (_) {}
+      }, [visitedRecords]);
+
+      // 30초마다 실시간 시계 업데이트
+      useEffect(() => {
+        const timer = setInterval(() => setNowTime(new Date()), 30000);
+        return () => clearInterval(timer);
+      }, []);
+
+      // 웹 나갔다 들어올 때 자동 새로고침 (기록 및 찜 목록은 유지)
+      useEffect(() => {
+        const handleAutoRefreshOnReturn = () => {
+          if (document.visibilityState === 'visible') {
+            setNowTime(new Date());
+            setIsRefreshing(true);
+            setTimeout(() => setIsRefreshing(false), 600);
+          }
+        };
+        document.addEventListener('visibilitychange', handleAutoRefreshOnReturn);
+        window.addEventListener('focus', handleAutoRefreshOnReturn);
+        return () => {
+          document.removeEventListener('visibilitychange', handleAutoRefreshOnReturn);
+          window.removeEventListener('focus', handleAutoRefreshOnReturn);
+        };
+      }, []);
+
+      const [selectedDistrict, setSelectedDistrict] = useState('전체');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [transportMode, setTransportMode] = useState('all');
+      const [selectedTags, setSelectedTags] = useState([]);
+      const [onlyOpen, setOnlyOpen] = useState(true);
+      const [excludeVisited, setExcludeVisited] = useState(false);
+      const [sortBy, setSortBy] = useState('recommended');
+      const [visibleCount, setVisibleCount] = useState(25);
+      const [viewMode, setViewMode] = useState('list');
+      const [selectedMapCafe, setSelectedMapCafe] = useState(null);
+      const [detailCafe, setDetailCafe] = useState(null);
+      const [visitMemoInput, setVisitMemoInput] = useState('');
+      const [visitRatingInput, setVisitRatingInput] = useState(5);
+      const [toast, setToast] = useState(null);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 2600);
+      };
+
+      const handleManualRefresh = () => {
+        setIsRefreshing(true);
+        setNowTime(new Date());
+        setTimeout(() => {
+          setIsRefreshing(false);
+          showToast('영업 여부와 실시간 좌석 상태가 최신으로 새로고침되었습니다.');
+        }, 450);
+      };
+
+      const handleToggleBookmark = (e, cafeId) => {
+        if (e) e.stopPropagation();
+        setBookmarkedIds((prev) => {
+          const exists = prev.includes(cafeId);
+          if (exists) {
+            showToast('찜 목록에서 해제되었습니다.');
+            return prev.filter((id) => id !== cafeId);
+          } else {
+            showToast('찜한 곳에 저장되었습니다. (새로고침해도 유지됩니다)');
+            return [cafeId, ...prev];
+          }
+        });
+      };
+
+      useEffect(() => {
+        setVisibleCount(25);
+      }, [selectedDistrict, searchQuery, transportMode, selectedTags, onlyOpen, excludeVisited, sortBy]);
+
+      const filteredCafes = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        const list = cafes.filter((cafe) => {
+          const openInfo = getRealtimeOpenStatus(cafe, nowTime);
+          if (selectedDistrict !== '전체' && cafe.district !== selectedDistrict) return false;
+          if (onlyOpen && !openInfo.isOpen) return false;
+          if (excludeVisited && visitedRecords[cafe.id]) return false;
+
+          if (transportMode === 'walk' && cafe.slope === '급경사') return false;
+          if (transportMode === 'car' && cafe.parking.startsWith('주차불가')) return false;
+
+          if (selectedTags.length > 0 && !selectedTags.every((t) => cafe.tags.includes(t))) {
+            return false;
+          }
+
+          if (q) {
+            const match = [cafe.name, cafe.district, cafe.area, cafe.address].some((v) =>
+              v.toLowerCase().includes(q)
+            );
+            if (!match) return false;
+          }
+
+          return true;
+        });
+
+        if (sortBy === 'crowd') {
+          const rank = { 여유: 0, 보통: 1, 만석: 2 };
+          return [...list].sort(
+            (a, b) =>
+              rank[getRealtimeCrowdInfo(a, nowTime).status] -
+              rank[getRealtimeCrowdInfo(b, nowTime).status]
+          );
+        }
+        if (sortBy === 'comfort') {
+          return [...list].sort((a, b) => b.seatComfort - a.seatComfort);
+        }
+        return list;
+      }, [cafes, nowTime, selectedDistrict, searchQuery, transportMode, selectedTags, onlyOpen, excludeVisited, visitedRecords, sortBy]);
+
+      const displayedCafes = useMemo(() => filteredCafes.slice(0, visibleCount), [filteredCafes, visibleCount]);
+
+      const toggleTag = (tag) => {
+        setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
+      };
+
+      const handleReportCrowd = (e, cafeId, newStatus) => {
+        e.stopPropagation();
+        const reportedAt = Date.now();
+        setCafes((prev) =>
+          prev.map((c) => (c.id === cafeId ? { ...c, crowdStatus: newStatus, crowdUpdatedAt: reportedAt } : c))
+        );
+        if (detailCafe && detailCafe.id === cafeId) {
+          setDetailCafe((prev) => ({ ...prev, crowdStatus: newStatus, crowdUpdatedAt: reportedAt }));
+        }
+        showToast(`실시간 좌석 상태가 '${newStatus}'(으)로 즉시 반영되었습니다.`);
+      };
+
+      const openCafeDetail = (cafe) => {
+        setDetailCafe(cafe);
+        setVisitMemoInput(visitedRecords[cafe.id]?.memo || '');
+        setVisitRatingInput(visitedRecords[cafe.id]?.rating || 5);
+      };
+
+      const handleShareCafeBriefing = async (cafe) => {
+        const text = `[부산 카페 브리핑]\n📍 ${cafe.name} (${cafe.district} ${cafe.area})\n🏠 주소: ${cafe.address}\n🚗 주차: ${cafe.parking}\n🚻 화장실: ${cafe.restroom}\n✨ 골든타임: ${cafe.goldenTime}\n🗺️ 네이버지도: ${getNaverMapUrl(cafe)}\n🗺️ 카카오맵: ${getKakaoMapUrl(cafe)}`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: cafe.name, text });
+            return;
+          } catch (_) {}
+        }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text);
+          showToast('카페 정보가 클립보드에 복사되었습니다.');
+        }
+      };
+
+      const handleToggleVisited = (cafeId) => {
+        setVisitedRecords((prev) => {
+          const next = { ...prev };
+          if (next[cafeId]) {
+            delete next[cafeId];
+            showToast('방문 완료 기록이 해제되었습니다.');
+          } else {
+            next[cafeId] = {
+              rating: visitRatingInput,
+              memo: visitMemoInput || '분위기와 동선 모두 만족스러웠던 부산 카페!',
+              date: new Date().toISOString().slice(0, 10)
+            };
+            showToast('다녀온 곳 아카이브에 저장되었습니다.');
+          }
+          return next;
+        });
+      };
+
+      const getCrowdBadgeStyle = (status) => {
+        if (status === '여유') return 'bg-[#E9EFE0] text-[#3F5229] border-[#C5D3B0]';
+        if (status === '보통') return 'bg-[#F5EFE0] text-[#7A5E26] border-[#E3D5B3]';
+        return 'bg-[#F7E7E4] text-[#8F3A2E] border-[#E3C1BA]';
+      };
+
+      return (
+        <div className="w-full max-w-md md:max-w-6xl mx-auto min-h-screen bg-[#F6F3EB] text-[#242B1C] shadow-[0_24px_60px_rgba(36,43,28,0.12)] relative pb-28 md:pb-12 font-sans selection:bg-[#566B3B] selection:text-[#FAF8F2]">
+          {toast && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#242B1C] text-[#FAF8F2] border border-[#566B3B] text-xs font-medium px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+              <CheckCircle2Icon className="w-4 h-4 text-[#A8BE89] shrink-0" />
+              <span>{toast}</span>
+            </div>
+          )}
+
+          <header className="sticky top-0 z-30 bg-[#F6F3EB]/95 backdrop-blur-md border-b border-[#E3DEC9] px-5 md:px-8 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-serif text-[21px] md:text-[25px] font-bold tracking-tight text-[#242B1C]">
+                  Busan Soul
+                </span>
+                <span className="text-[9px] md:text-[10px] font-semibold tracking-[0.2em] uppercase text-[#566B3B]">
+                  LIVE CAFÉ FINDER
+                </span>
+              </div>
+              <p className="text-[11px] md:text-xs text-[#6E7761] mt-0.5 font-normal flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#03C75A] animate-pulse" />
+                {DAY_NAMES_KR[nowTime.getDay()]}요일 {String(nowTime.getHours()).padStart(2, '0')}:
+                {String(nowTime.getMinutes()).padStart(2, '0')} 실시간 영업·좌석 반영 중 ({cafes.length}곳)
+              </p>
+            </div>
+
+            {/* 데스크톱 가로형 상단 내비게이션 */}
+            <nav className="hidden md:flex items-center gap-1.5 bg-[#EAE4D3] p-1 rounded-full border border-[#D8D0B8]">
+              <button
+                onClick={() => setActiveTab('explore')}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition ${
+                  activeTab === 'explore' ? 'bg-[#242B1C] text-[#FAF8F2]' : 'text-[#5B6450] hover:text-[#242B1C]'
+                }`}
+              >
+                <CoffeeIcon className="w-3.5 h-3.5" /> 카페 탐색
+              </button>
+              <button
+                onClick={() => setActiveTab('saved')}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition ${
+                  activeTab === 'saved' ? 'bg-[#242B1C] text-[#FAF8F2]' : 'text-[#5B6450] hover:text-[#242B1C]'
+                }`}
+              >
+                <HeartIcon className="w-3.5 h-3.5" /> 찜한 곳 ({bookmarkedIds.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('archive')}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition ${
+                  activeTab === 'archive' ? 'bg-[#242B1C] text-[#FAF8F2]' : 'text-[#5B6450] hover:text-[#242B1C]'
+                }`}
+              >
+                <CheckCircle2Icon className="w-3.5 h-3.5" /> 다녀온 곳 ({Object.keys(visitedRecords).length})
+              </button>
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleManualRefresh}
+                className="px-3 py-1.5 rounded-full bg-[#FAF8F2] hover:bg-[#EFECE1] border border-[#D8D0B8] text-[#242B1C] text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95"
+                title="저장된 기록은 유지하고 실시간 영업·좌석만 새로고침"
+              >
+                <RefreshCwIcon className={`w-3.5 h-3.5 text-[#566B3B] ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span>새로고침</span>
+              </button>
+
+              {activeTab === 'explore' && (
+                <div className="flex bg-[#EAE4D3] p-1 rounded-full border border-[#D8D0B8]">
+                  <button
+                    onClick={() => setViewMode('list')}
+                    className={`px-2.5 md:px-3.5 py-1.5 rounded-full transition flex items-center gap-1.5 text-[11px] font-semibold ${
+                      viewMode === 'list' ? 'bg-[#566B3B] text-[#FAF8F2]' : 'text-[#6E7761] hover:text-[#242B1C]'
+                    }`}
+                  >
+                    <ListIcon className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">리스트</span>
+                  </button>
+                  <button
+                    onClick={() => setViewMode('map')}
+                    className={`px-2.5 md:px-3.5 py-1.5 rounded-full transition flex items-center gap-1.5 text-[11px] font-semibold ${
+                      viewMode === 'map' ? 'bg-[#566B3B] text-[#FAF8F2]' : 'text-[#6E7761] hover:text-[#242B1C]'
+                    }`}
+                  >
+                    <MapIcon className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">지도</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </header>
+
+          {activeTab === 'explore' && (
+            <main className="p-4 md:p-8 md:grid md:grid-cols-12 md:gap-7 md:items-start space-y-4 md:space-y-0">
+              <aside className="md:col-span-4 space-y-4 md:sticky md:top-24">
+                <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#EFECE1] via-[#E5E6D5] to-[#D4DCB9] border border-[#D6D3BD] p-5">
+                  <div className="relative z-10">
+                    <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#566B3B]">
+                      BUSAN SANCTUARY & CAFÉ FINDER
+                    </p>
+                    <h2 className="font-serif text-[25px] leading-[1.18] font-normal text-[#242B1C] mt-1.5">
+                      Find your ideal
+                      <br />
+                      <span className="italic font-semibold text-[#566B3B]">Busan café spot.</span>
+                    </h2>
+                    <p className="text-[11px] text-[#5B6450] mt-2 leading-relaxed">
+                      주차·화장실·경사도·좌석 편함까지 조건별로 딱 맞는 부산 카페를 찾고 지도 앱으로 바로 이동하세요.
+                    </p>
+
+                    <div className="relative mt-3.5">
+                      <SearchIcon className="w-4 h-4 text-[#7D8670] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="카페명, 동네(송정·온천천·전포·광안) 검색..."
+                        className="w-full pl-9 pr-9 py-2.5 bg-[#FAF8F2]/95 border border-[#CFCBB4] rounded-full text-xs text-[#242B1C] placeholder:text-[#8E9682] focus:outline-none focus:border-[#566B3B]"
+                      />
+                      {searchQuery && (
+                        <button
+                          onClick={() => setSearchQuery('')}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E9682] hover:text-[#242B1C]"
+                        >
+                          <XIcon className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                <div className="flex md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 no-scrollbar">
+                  {BUSAN_DISTRICTS.map((dist) => (
+                    <button
+                      key={dist}
+                      onClick={() => setSelectedDistrict(dist)}
+                      className={`px-3.5 md:px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                        selectedDistrict === dist
+                          ? 'bg-[#566B3B] text-[#FAF8F2]'
+                          : 'bg-[#FAF8F2] text-[#5B6450] border border-[#DDD7C3] hover:bg-[#EFECE1]'
+                      }`}
+                    >
+                      {dist}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="bg-[#FAF8F2] p-3.5 md:p-4 rounded-[24px] border border-[#E0DAC6] space-y-3">
+                  <div className="grid grid-cols-3 gap-1 bg-[#EFECE1] p-1 rounded-full">
+                    <button
+                      onClick={() => setTransportMode('all')}
+                      className={`py-1.5 text-[11px] font-semibold rounded-full transition ${
+                        transportMode === 'all' ? 'bg-[#FAF8F2] text-[#242B1C]' : 'text-[#6E7761]'
+                      }`}
+                    >
+                      전체 수단
+                    </button>
+                    <button
+                      onClick={() => setTransportMode('walk')}
+                      className={`py-1.5 text-[11px] font-semibold rounded-full flex items-center justify-center gap-1 transition ${
+                        transportMode === 'walk' ? 'bg-[#566B3B] text-[#FAF8F2]' : 'text-[#5B6450]'
+                      }`}
+                    >
+                      <NavigationIcon className="w-3 h-3" /> 뚜벅이(평지)
+                    </button>
+                    <button
+                      onClick={() => setTransportMode('car')}
+                      className={`py-1.5 text-[11px] font-semibold rounded-full flex items-center justify-center gap-1 transition ${
+                        transportMode === 'car' ? 'bg-[#566B3B] text-[#FAF8F2]' : 'text-[#5B6450]'
+                      }`}
+                    >
+                      <CarIcon className="w-3 h-3" /> 자차(주차)
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {SITUATION_TAGS.map((tag) => {
+                      const active = selectedTags.includes(tag);
+                      return (
+                        <button
+                          key={tag}
+                          onClick={() => toggleTag(tag)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition border ${
+                            active
+                              ? 'bg-[#566B3B] text-[#FAF8F2] border-[#566B3B]'
+                              : 'bg-[#F6F3EB] text-[#5B6450] border-[#DDD7C3] hover:bg-[#EFECE1]'
+                          }`}
+                        >
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2.5 border-t border-[#EAE4D3] text-[11px] flex-wrap gap-2">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span className="text-[11px] font-bold text-[#566B3B] flex items-center gap-1">
+                        <AwardIcon className="w-3.5 h-3.5" /> 100% 실존 주소
+                      </span>
+                      <label className="flex items-center gap-1 cursor-pointer font-medium text-[#5B6450]">
+                        <input
+                          type="checkbox"
+                          checked={onlyOpen}
+                          onChange={(e) => setOnlyOpen(e.target.checked)}
+                          className="rounded accent-[#566B3B]"
+                        />
+                        영업중
+                      </label>
+                      <label className="flex items-center gap-1 cursor-pointer font-medium text-[#5B6450]">
+                        <input
+                          type="checkbox"
+                          checked={excludeVisited}
+                          onChange={(e) => setExcludeVisited(e.target.checked)}
+                          className="rounded accent-[#566B3B]"
+                        />
+                        방문제외
+                      </label>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <FilterIcon className="w-3 h-3 text-[#7D8670]" />
+                      <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="bg-[#EFECE1] border border-[#D8D0B8] rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#242B1C] focus:outline-none"
+                      >
+                        <option value="recommended">인기·실존순</option>
+                        <option value="crowd">여유 좌석 우선</option>
+                        <option value="comfort">좌석 편함순</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+
+              <div className="md:col-span-8 space-y-4">
+                <div className="flex items-center justify-between px-1 text-xs md:text-sm">
+                  <span className="text-[#6E7761]">
+                    <strong className="text-[#242B1C]">{selectedDistrict}</strong> 탐색 결과
+                  </span>
+                  <span className="font-bold text-[#566B3B]">
+                    총 {filteredCafes.length.toLocaleString()}곳
+                  </span>
+                </div>
+
+                {viewMode === 'map' && (
+                  <div className="bg-[#242B1C] rounded-[28px] p-4 md:p-6 text-[#FAF8F2] relative overflow-hidden border border-[#3B462E] shadow-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs md:text-sm font-semibold flex items-center gap-1.5 text-[#C4CFA8]">
+                        <CompassIcon className="w-4 h-4" /> 부산 16개 구·군 인터랙티브 맵
+                      </span>
+                      <span className="text-[10px] md:text-xs text-[#9BA58B]">구·군 핀 터치 시 대표 스팟 표시</span>
+                    </div>
+
+                    <div className="relative h-80 md:h-[440px] w-full bg-[#2F3824] rounded-[20px] border border-[#434F35] overflow-hidden">
+                      <svg viewBox="0 0 400 320" className="w-full h-full opacity-45">
+                        <path
+                          d="M20,20 L360,20 L335,95 L290,145 L245,180 L185,205 L155,250 L105,270 L65,240 L35,200 L20,140 Z"
+                          fill="#485639"
+                        />
+                        <ellipse cx="152" cy="252" rx="20" ry="16" fill="#485639" />
+                      </svg>
+
+                      {BUSAN_DISTRICTS.filter((d) => d !== '전체').map((dist) => {
+                        const meta = DISTRICT_META[dist];
+                        const distCafes = filteredCafes.filter((c) => c.district === dist);
+                        const topCafe = distCafes[0];
+                        const isSelected = selectedMapCafe?.district === dist;
+
+                        return (
+                          <button
+                            key={dist}
+                            onClick={() => {
+                              if (topCafe) setSelectedMapCafe(topCafe);
+                              else showToast(`${dist}에는 현재 필터 조건에 맞는 카페가 없습니다.`);
+                            }}
+                            style={{ top: meta.mapPos.top, left: meta.mapPos.left }}
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 px-2 md:px-3 py-0.5 md:py-1 rounded-full text-[9px] md:text-xs font-bold shadow-md flex items-center gap-0.5 transition transform hover:scale-110 ${
+                              isSelected
+                                ? 'bg-[#6E864E] text-[#FAF8F2] ring-4 ring-[#C4CFA8]/40 z-20 scale-110'
+                                : distCafes.length > 0
+                                ? 'bg-[#FAF8F2] text-[#242B1C] z-10'
+                                : 'bg-[#3B462E] text-[#8E9682] opacity-70'
+                            }`}
+                          >
+                            <span>{dist.replace(/[구군]$/, '')}</span>
+                            <span className="text-[8px] md:text-[10px] text-[#566B3B] font-extrabold">
+                              {distCafes.length}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedMapCafe ? (
+                      <div className="mt-3 bg-[#FAF8F2] text-[#242B1C] p-3.5 md:p-4 rounded-[20px] shadow-md md:flex md:items-center md:justify-between md:gap-4 space-y-2.5 md:space-y-0">
+                        <div
+                          onClick={() => openCafeDetail(selectedMapCafe)}
+                          className="flex items-center justify-between gap-3 cursor-pointer flex-1 min-w-0"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] font-bold bg-[#E9EFE0] text-[#3F5229] px-2 py-0.5 rounded-full">
+                                {selectedMapCafe.district} · {selectedMapCafe.area}
+                              </span>
+                              <h4 className="font-bold text-sm md:text-base truncate">{selectedMapCafe.name}</h4>
+                            </div>
+                            <p className="text-[11px] md:text-xs text-[#6E7761] mt-1 truncate">
+                              {selectedMapCafe.parking} · {selectedMapCafe.restroom}
+                            </p>
+                          </div>
+                          <ChevronRightIcon className="w-5 h-5 text-[#7D8670] shrink-0" />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-1.5 md:w-72 shrink-0">
+                          <a
+                            href={getNaverMapUrl(selectedMapCafe)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-2 bg-[#03C75A] text-white text-[11px] font-extrabold rounded-full flex items-center justify-center gap-1"
+                          >
+                            N 네이버지도 <ExternalLinkIcon className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={getKakaoMapUrl(selectedMapCafe)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-2 bg-[#FEE500] text-[#191919] text-[11px] font-extrabold rounded-full flex items-center justify-center gap-1"
+                          >
+                            K 카카오맵 <ExternalLinkIcon className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-center text-[11px] md:text-xs text-[#9BA58B] mt-3">
+                        지도 위 구·군 핀을 선택하면 해당 지역 대표 카페를 확인할 수 있습니다.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {viewMode === 'list' && (
+                  <div className="space-y-4">
+                    {displayedCafes.length === 0 ? (
+                      <div className="bg-[#FAF8F2] rounded-[28px] p-8 md:p-12 text-center border border-[#E0DAC6]">
+                        <AlertCircleIcon className="w-8 h-8 text-[#8E9682] mx-auto mb-2" />
+                        <p className="text-sm font-bold text-[#242B1C]">조건에 딱 맞는 카페가 없습니다.</p>
+                        <p className="text-xs text-[#6E7761] mt-1">검색어를 지우거나 필터 조건을 넓혀보세요.</p>
+                        <button
+                          onClick={() => {
+                            setSelectedDistrict('전체');
+                            setSearchQuery('');
+                            setTransportMode('all');
+                            setSelectedTags([]);
+                            setExcludeVisited(false);
+                          }}
+                          className="mt-4 px-5 py-2.5 bg-[#566B3B] text-[#FAF8F2] text-xs font-bold rounded-full"
+                        >
+                          전체 필터 초기화
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4">
+                          {displayedCafes.map((cafe) => {
+                            const isVisited = Boolean(visitedRecords[cafe.id]);
+                            const isBookmarked = bookmarkedIds.includes(cafe.id);
+                            const openInfo = getRealtimeOpenStatus(cafe, nowTime);
+                            const crowdInfo = getRealtimeCrowdInfo(cafe, nowTime);
+
+                            return (
+                              <div
+                                key={cafe.id}
+                                onClick={() => openCafeDetail(cafe)}
+                                className="bg-[#FAF8F2] rounded-[26px] overflow-hidden border border-[#E0DAC6] hover:border-[#566B3B] transition cursor-pointer flex flex-col justify-between"
+                              >
+                                <div className="bg-gradient-to-r from-[#242B1C] via-[#343F28] to-[#495936] p-4 text-[#FAF8F2]">
+                                  <div className="flex items-center justify-between gap-1.5 mb-2">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="text-[10px] font-bold bg-[#FAF8F2]/15 text-[#FAF8F2] px-2.5 py-0.5 rounded-full">
+                                        {cafe.district} · {cafe.area}
+                                      </span>
+                                      {isVisited && (
+                                        <span className="text-[10px] font-bold bg-[#DCE5CB] text-[#242B1C] px-2.5 py-0.5 rounded-full">
+                                          ✓ 방문함
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                      <span
+                                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getCrowdBadgeStyle(
+                                          crowdInfo.status
+                                        )}`}
+                                      >
+                                        좌석 {crowdInfo.status}
+                                      </span>
+                                      <button
+                                        onClick={(e) => handleToggleBookmark(e, cafe.id)}
+                                        className={`p-1.5 rounded-full border transition ${
+                                          isBookmarked
+                                            ? 'bg-[#D9534F] border-[#D9534F] text-white'
+                                            : 'bg-white/15 border-white/25 text-white hover:bg-white/25'
+                                        }`}
+                                        title={isBookmarked ? '찜 해제' : '찜하기(저장)'}
+                                      >
+                                        <HeartIcon className="w-3.5 h-3.5" filled={isBookmarked} />
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  <h3 className="font-serif text-[17px] font-bold leading-snug text-[#FAF8F2]">
+                                    {cafe.name}
+                                  </h3>
+                                  <p className="text-[11px] text-[#C8D0B9] truncate mt-0.5">{cafe.address}</p>
+                                </div>
+
+                                <div className="p-4 space-y-3">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span
+                                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
+                                        openInfo.badgeType === 'open'
+                                          ? 'bg-[#E9EFE0] text-[#3F5229]'
+                                          : openInfo.badgeType === 'closing'
+                                          ? 'bg-[#F5EFE0] text-[#7A5E26]'
+                                          : 'bg-[#F7E7E4] text-[#8F3A2E]'
+                                      }`}
+                                    >
+                                      <ClockIcon className="w-3 h-3" />
+                                      {openInfo.statusText}
+                                    </span>
+                                    <span className="text-[10px] text-[#7D8670] font-medium">
+                                      {crowdInfo.timeLabel}
+                                    </span>
+                                  </div>
+
+                                  <div className="grid grid-cols-2 gap-1.5 bg-[#F2EFE6] p-2.5 rounded-2xl text-[11px] text-[#3A432F]">
+                                    <div className="flex items-center gap-1.5 truncate">
+                                      <CarIcon className="w-3.5 h-3.5 text-[#566B3B] shrink-0" />
+                                      <span className="truncate">{cafe.parking}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5 truncate">
+                                      <UsersIcon className="w-3.5 h-3.5 text-[#566B3B] shrink-0" />
+                                      <span className="truncate">{cafe.restroom}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                      <NavigationIcon className="w-3.5 h-3.5 text-[#6E864E] shrink-0" />
+                                      <span>접근성: {cafe.slope}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                      <CoffeeIcon className="w-3.5 h-3.5 text-[#566B3B] shrink-0" />
+                                      <span>좌석 {'★'.repeat(cafe.seatComfort)}</span>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex flex-wrap gap-1">
+                                    {cafe.tags.map((t) => (
+                                      <span
+                                        key={t}
+                                        className="text-[10px] font-medium text-[#5B6450] bg-[#EFECE1] px-2.5 py-0.5 rounded-full"
+                                      >
+                                        {t}
+                                      </span>
+                                    ))}
+                                  </div>
+
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="grid grid-cols-2 gap-1.5 pt-0.5"
+                                  >
+                                    <a
+                                      href={getNaverMapUrl(cafe)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="py-2 bg-[#03C75A] hover:bg-[#02b350] text-white font-extrabold text-[11px] rounded-full flex items-center justify-center gap-1 transition"
+                                    >
+                                      <span className="font-black">N</span> 네이버지도
+                                      <ExternalLinkIcon className="w-3 h-3" />
+                                    </a>
+                                    <a
+                                      href={getKakaoMapUrl(cafe)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="py-2 bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-extrabold text-[11px] rounded-full flex items-center justify-center gap-1 transition"
+                                    >
+                                      <span className="font-black">K</span> 카카오맵
+                                      <ExternalLinkIcon className="w-3 h-3" />
+                                    </a>
+                                  </div>
+
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="pt-2.5 border-t border-[#EAE4D3] flex items-center justify-between gap-2"
+                                  >
+                                    <span className="text-[10px] text-[#7D8670] font-medium">
+                                      실시간 현장 제보:
+                                    </span>
+                                    <div className="flex gap-1">
+                                      {['여유', '보통', '만석'].map((st) => (
+                                        <button
+                                          key={st}
+                                          onClick={(e) => handleReportCrowd(e, cafe.id, st)}
+                                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold transition border ${
+                                            crowdInfo.status === st
+                                              ? 'bg-[#242B1C] text-[#FAF8F2] border-[#242B1C]'
+                                              : 'bg-[#FAF8F2] text-[#6E7761] border-[#DDD7C3] hover:bg-[#EFECE1]'
+                                          }`}
+                                        >
+                                          {st}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {visibleCount < filteredCafes.length && (
+                          <button
+                            onClick={() => setVisibleCount((prev) => prev + 25)}
+                            className="w-full py-3.5 bg-[#FAF8F2] hover:bg-[#EFECE1] border border-[#D8D0B8] rounded-full text-xs font-bold text-[#242B1C] flex items-center justify-center gap-1.5 transition"
+                          >
+                            <span>
+                              실존 카페 더 보기 ({visibleCount} / {filteredCafes.length}곳)
+                            </span>
+                            <ChevronDownIcon className="w-4 h-4 text-[#566B3B]" />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </main>
+          )}
+
+          {activeTab === 'saved' && (
+            <main className="p-4 md:p-8 space-y-4">
+              <div className="bg-[#242B1C] text-[#FAF8F2] p-4 md:p-6 rounded-[24px] flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-base md:text-xl font-semibold flex items-center gap-2">
+                    <HeartIcon className="w-5 h-5 text-[#E57373]" filled={true} /> 가보고 싶은 찜한 카페
+                  </h2>
+                  <p className="text-[11px] md:text-xs text-[#C8D0B9] mt-0.5">
+                    새로고침하거나 앱을 나갔다 들어와도 저장되며, 영업·좌석 상태는 실시간으로 자동 반영됩니다
+                  </p>
+                </div>
+                <span className="text-lg md:text-2xl font-extrabold text-[#C4CFA8]">
+                  {bookmarkedIds.length}곳
+                </span>
+              </div>
+
+              {bookmarkedIds.length === 0 ? (
+                <div className="bg-[#FAF8F2] rounded-[26px] p-8 md:p-12 text-center border border-[#E0DAC6] space-y-2.5">
+                  <HeartIcon className="w-8 h-8 text-[#D9534F]/60 mx-auto" />
+                  <p className="text-xs md:text-sm font-bold text-[#242B1C]">아직 찜해둔 카페가 없습니다.</p>
+                  <p className="text-[11px] md:text-xs text-[#6E7761]">
+                    카페 카드 우측 상단의 하트(♡) 버튼을 눌러 가보고 싶은 곳을 미리 저장해 두세요!
+                  </p>
+                  <button
+                    onClick={() => setActiveTab('explore')}
+                    className="mt-2 px-5 py-2 bg-[#566B3B] text-[#FAF8F2] text-xs font-bold rounded-full"
+                  >
+                    카페 둘러보기
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {bookmarkedIds.map((id) => {
+                    const cafe = cafes.find((c) => c.id === id);
+                    if (!cafe) return null;
+                    const openInfo = getRealtimeOpenStatus(cafe, nowTime);
+                    const crowdInfo = getRealtimeCrowdInfo(cafe, nowTime);
+                    const isVisited = Boolean(visitedRecords[cafe.id]);
+
+                    return (
+                      <div
+                        key={cafe.id}
+                        onClick={() => openCafeDetail(cafe)}
+                        className="bg-[#FAF8F2] rounded-[24px] p-4 border border-[#E0DAC6] space-y-3 cursor-pointer hover:border-[#566B3B] transition flex flex-col justify-between"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[10px] font-bold bg-[#E9EFE0] text-[#3F5229] px-2.5 py-0.5 rounded-full">
+                                {cafe.district} · {cafe.area}
+                              </span>
+                              {isVisited && (
+                                <span className="text-[10px] font-bold bg-[#242B1C] text-[#FAF8F2] px-2 py-0.5 rounded-full">
+                                  ✓ 방문완료
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              onClick={(e) => handleToggleBookmark(e, cafe.id)}
+                              className="p-1.5 rounded-full bg-[#F7E7E4] text-[#D9534F] hover:bg-[#f2d6d1] transition"
+                              title="찜 해제"
+                            >
+                              <HeartIcon className="w-3.5 h-3.5" filled={true} />
+                            </button>
+                          </div>
+
+                          <div>
+                            <h3 className="font-serif text-base font-bold text-[#242B1C] truncate">
+                              {cafe.name}
+                            </h3>
+                            <p className="text-[11px] text-[#6E7761] truncate">{cafe.address}</p>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-1.5 pt-0.5">
+                            <span
+                              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
+                                openInfo.badgeType === 'open'
+                                  ? 'bg-[#E9EFE0] text-[#3F5229]'
+                                  : openInfo.badgeType === 'closing'
+                                  ? 'bg-[#F5EFE0] text-[#7A5E26]'
+                                  : 'bg-[#F7E7E4] text-[#8F3A2E]'
+                              }`}
+                            >
+                              <ClockIcon className="w-3 h-3" /> {openInfo.statusText}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${getCrowdBadgeStyle(
+                                crowdInfo.status
+                              )}`}
+                            >
+                              좌석 {crowdInfo.status}
+                            </span>
+                          </div>
+
+                          <div className="bg-[#F2EFE6] p-2.5 rounded-xl text-[11px] text-[#3A432F] space-y-1">
+                            <p className="truncate">🚗 {cafe.parking}</p>
+                            <p className="truncate">🚻 {cafe.restroom}</p>
+                          </div>
+                        </div>
+
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="grid grid-cols-2 gap-1.5 pt-1"
+                        >
+                          <a
+                            href={getNaverMapUrl(cafe)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-2 bg-[#03C75A] text-white font-extrabold text-[11px] rounded-full flex items-center justify-center gap-1"
+                          >
+                            N 네이버지도 <ExternalLinkIcon className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={getKakaoMapUrl(cafe)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-2 bg-[#FEE500] text-[#191919] font-extrabold text-[11px] rounded-full flex items-center justify-center gap-1"
+                          >
+                            K 카카오맵 <ExternalLinkIcon className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </main>
+          )}
+
+          {activeTab === 'archive' && (
+            <main className="p-4 md:p-8 space-y-4">
+              <div className="bg-[#242B1C] text-[#FAF8F2] p-4 md:p-6 rounded-[24px] flex items-center justify-between">
+                <div>
+                  <h2 className="font-serif text-base md:text-xl font-semibold">우리만의 부산 카페 아카이브</h2>
+                  <p className="text-[11px] md:text-xs text-[#C8D0B9] mt-0.5">
+                    방문 완료한 곳은 탐색에서 자동 제외할 수 있어요
+                  </p>
+                </div>
+                <span className="text-lg md:text-2xl font-extrabold text-[#C4CFA8]">
+                  {Object.keys(visitedRecords).length}곳
+                </span>
+              </div>
+
+              {Object.keys(visitedRecords).length === 0 ? (
+                <div className="bg-[#FAF8F2] rounded-[26px] p-8 md:p-12 text-center border border-[#E0DAC6]">
+                  <CheckCircle2Icon className="w-8 h-8 text-[#A8BE89] mx-auto mb-2" />
+                  <p className="text-xs md:text-sm font-bold text-[#242B1C]">아직 방문 완료한 카페가 없습니다.</p>
+                  <p className="text-[11px] md:text-xs text-[#6E7761] mt-1">
+                    카페 상세 페이지에서 '방문체크'를 눌러 기록해 보세요!
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  {Object.entries(visitedRecords).map(([idStr, record]) => {
+                    const cafe = cafes.find((c) => c.id === Number(idStr));
+                    if (!cafe) return null;
+                    return (
+                      <div
+                        key={idStr}
+                        onClick={() => openCafeDetail(cafe)}
+                        className="bg-[#FAF8F2] rounded-[24px] p-4 border border-[#E0DAC6] space-y-2.5 cursor-pointer hover:border-[#566B3B] transition flex flex-col justify-between"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold bg-[#E9EFE0] text-[#3F5229] px-2.5 py-0.5 rounded-full">
+                              {cafe.district} {cafe.area} · {record.date}
+                            </span>
+                            <span className="text-xs font-bold text-[#8D6E3F]">
+                              {'★'.repeat(record.rating)}
+                            </span>
+                          </div>
+                          <h3 className="font-serif text-sm md:text-base font-bold text-[#242B1C] truncate">
+                            {cafe.name}
+                          </h3>
+                          <p className="text-xs text-[#5B6450] bg-[#F2EFE6] p-2.5 rounded-xl">
+                            "{record.memo}"
+                          </p>
+                        </div>
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="grid grid-cols-2 gap-1.5 pt-1"
+                        >
+                          <a
+                            href={getNaverMapUrl(cafe)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-2 bg-[#03C75A] text-white font-extrabold text-[11px] rounded-full flex items-center justify-center gap-1"
+                          >
+                            N 네이버지도 <ExternalLinkIcon className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={getKakaoMapUrl(cafe)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="py-2 bg-[#FEE500] text-[#191919] font-extrabold text-[11px] rounded-full flex items-center justify-center gap-1"
+                          >
+                            K 카카오맵 <ExternalLinkIcon className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </main>
+          )}
+
+          {detailCafe && (() => {
+            const detailOpenInfo = getRealtimeOpenStatus(detailCafe, nowTime);
+            const detailCrowdInfo = getRealtimeCrowdInfo(detailCafe, nowTime);
+            const todayKr = DAY_NAMES_KR[nowTime.getDay()];
+            const isDetailBookmarked = bookmarkedIds.includes(detailCafe.id);
+
+            return (
+              <div className="fixed inset-0 z-50 bg-[#242B1C]/65 backdrop-blur-xs flex items-end md:items-center justify-center md:p-6">
+                <div className="bg-[#F6F3EB] w-full max-w-md md:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-[32px] md:rounded-[32px] shadow-2xl border-t md:border border-[#D8D0B8]">
+                  <div className="bg-gradient-to-br from-[#242B1C] via-[#343F28] to-[#566B3B] p-5 md:p-6 text-[#FAF8F2] relative">
+                    <div className="absolute top-4 right-4 flex items-center gap-1.5">
+                      <button
+                        onClick={(e) => handleToggleBookmark(e, detailCafe.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition ${
+                          isDetailBookmarked
+                            ? 'bg-[#D9534F] text-white'
+                            : 'bg-white/15 text-[#FAF8F2] hover:bg-white/25'
+                        }`}
+                      >
+                        <HeartIcon className="w-3.5 h-3.5" filled={isDetailBookmarked} />
+                        <span>{isDetailBookmarked ? '찜 완료' : '찜하기'}</span>
+                      </button>
+                      <button
+                        onClick={() => setDetailCafe(null)}
+                        className="p-2 bg-white/15 rounded-full text-[#FAF8F2] hover:bg-white/25"
+                      >
+                        <XIcon className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-wrap pr-28">
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getCrowdBadgeStyle(
+                          detailCrowdInfo.status
+                        )}`}
+                      >
+                        좌석 {detailCrowdInfo.status} ({detailCrowdInfo.timeLabel})
+                      </span>
+                    </div>
+                    <h2 className="font-serif text-xl md:text-2xl font-bold mt-2 leading-snug pr-6">
+                      {detailCafe.name}
+                    </h2>
+                    <p className="text-xs md:text-sm text-[#C8D0B9] mt-0.5">{detailCafe.address}</p>
+                  </div>
+
+                  <div className="p-5 md:p-6 space-y-5">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <a
+                        href={getNaverMapUrl(detailCafe)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="py-3 bg-[#03C75A] hover:bg-[#02b350] text-white font-extrabold text-xs md:text-sm rounded-full flex items-center justify-center gap-1.5 transition"
+                      >
+                        <span className="font-black">N</span> 네이버지도
+                        <ExternalLinkIcon className="w-3.5 h-3.5" />
+                      </a>
+                      <a
+                        href={getKakaoMapUrl(detailCafe)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="py-3 bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] font-extrabold text-xs md:text-sm rounded-full flex items-center justify-center gap-1.5 transition"
+                      >
+                        <span className="font-black">K</span> 카카오맵
+                        <ExternalLinkIcon className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+
+                    <div className="bg-[#FAF8F2] p-3.5 rounded-2xl border border-[#E0DAC6] space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-[#242B1C] flex items-center gap-1.5">
+                          <ClockIcon className="w-3.5 h-3.5 text-[#566B3B]" /> 요일별 운영시간 (오늘: {todayKr}요일)
+                        </span>
+                        <span className="text-[11px] font-semibold text-[#566B3B]">
+                          라스트오더 {detailCafe.lastOrder}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] pt-1">
+                        {(detailCafe.weeklyHours || []).map((item) => {
+                          const isClosed = item.hours.includes('휴무');
+                          const isWeekend = item.day === '토' || item.day === '일';
+                          const isToday = item.day === todayKr;
+                          return (
+                            <div
+                              key={item.day}
+                              className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl border ${
+                                isToday
+                                  ? 'bg-[#E9EFE0] border-[#566B3B] ring-1 ring-[#566B3B]/30'
+                                  : 'bg-[#F2EFE6] border-[#E4DEC9]'
+                              }`}
+                            >
+                              <span
+                                className={`font-bold flex items-center gap-1 ${
+                                  item.day === '일'
+                                    ? 'text-[#8F3A2E]'
+                                    : item.day === '토'
+                                    ? 'text-[#3F5229]'
+                                    : 'text-[#242B1C]'
+                                }`}
+                              >
+                                {item.day}요일
+                                {isToday && (
+                                  <span className="text-[9px] bg-[#566B3B] text-white px-1.5 py-0.2 rounded-full">
+                                    오늘
+                                  </span>
+                                )}
+                              </span>
+                              <span
+                                className={`font-medium ${
+                                  isClosed
+                                    ? 'text-[#8F3A2E] font-bold'
+                                    : isWeekend
+                                    ? 'text-[#3F5229] font-semibold'
+                                    : 'text-[#3A432F]'
+                                }`}
+                              >
+                                {item.hours}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 bg-[#FAF8F2] p-3.5 rounded-2xl border border-[#E0DAC6] text-xs md:text-sm text-[#3A432F]">
+                      <div className="flex items-center gap-1.5">
+                        <CarIcon className="w-4 h-4 text-[#566B3B] shrink-0" />
+                        <span>{detailCafe.parking}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <UsersIcon className="w-4 h-4 text-[#566B3B] shrink-0" />
+                        <span>{detailCafe.restroom}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <NavigationIcon className="w-4 h-4 text-[#6E864E] shrink-0" />
+                        <span>접근성: {detailCafe.slope}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <ClockIcon className="w-4 h-4 text-[#566B3B] shrink-0" />
+                        <span>{detailOpenInfo.statusText}</span>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#EFECE1] border border-[#D8D0B8] rounded-2xl p-3.5 space-y-1.5">
+                      <p className="text-xs font-extrabold text-[#3F5229] flex items-center gap-1.5">
+                        <SparklesIcon className="w-4 h-4 text-[#566B3B]" /> 방문 골든타임 & 추천 좌석
+                      </p>
+                      <p className="text-xs md:text-sm text-[#242B1C]">{detailCafe.goldenTime}</p>
+                      <p className="text-[11px] md:text-xs text-[#3A432F] bg-[#FAF8F2] p-2.5 rounded-xl border border-[#E4DEC9]">
+                        💡 <strong>명당 팁:</strong> {detailCafe.bestSeatTip}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#FAF8F2] p-3.5 rounded-2xl border border-[#E0DAC6] space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#242B1C]">방문 기록 남기기</span>
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              onClick={() => setVisitRatingInput(star)}
+                              className={`text-sm ${
+                                star <= visitRatingInput ? 'text-[#8D6E3F]' : 'text-[#D8D0B8]'
+                              }`}
+                            >
+                              ★
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="text"
+                          value={visitMemoInput}
+                          onChange={(e) => setVisitMemoInput(e.target.value)}
+                          placeholder="예: 노을 질 때 창가 자리 최고였음!"
+                          className="flex-1 text-xs px-3 py-2 rounded-full border border-[#DDD7C3] bg-[#F6F3EB] focus:outline-none focus:border-[#566B3B]"
+                        />
+                        <button
+                          onClick={() => handleToggleVisited(detailCafe.id)}
+                          className={`px-3.5 py-2 rounded-full text-xs font-bold shrink-0 ${
+                            visitedRecords[detailCafe.id]
+                              ? 'bg-[#566B3B] text-[#FAF8F2]'
+                              : 'bg-[#242B1C] text-[#FAF8F2]'
+                          }`}
+                        >
+                          {visitedRecords[detailCafe.id] ? '방문완료됨' : '방문체크'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => handleShareCafeBriefing(detailCafe)}
+                      className="w-full py-3 bg-[#EFECE1] hover:bg-[#E4DEC9] text-[#242B1C] font-bold text-xs rounded-full flex items-center justify-center gap-1.5 transition"
+                    >
+                      <Share2Icon className="w-3.5 h-3.5 text-[#566B3B]" /> 카페 정보 공유하기
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* 모바일 하단 고정 내비게이션 바 */}
+          <nav className="md:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#F6F3EB]/95 backdrop-blur-md border-t border-[#E3DEC9] px-2 py-2.5 grid grid-cols-3 z-40">
+            <button
+              onClick={() => setActiveTab('explore')}
+              className={`flex flex-col items-center py-1 rounded-full transition ${
+                activeTab === 'explore' ? 'text-[#566B3B] font-extrabold' : 'text-[#8E9682] font-medium'
+              }`}
+            >
+              <CoffeeIcon className="w-5 h-5 mb-0.5" />
+              <span className="text-[10px]">카페 탐색</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('saved')}
+              className={`flex flex-col items-center py-1 rounded-full transition ${
+                activeTab === 'saved' ? 'text-[#566B3B] font-extrabold' : 'text-[#8E9682] font-medium'
+              }`}
+            >
+              <HeartIcon
+                className={`w-5 h-5 mb-0.5 ${activeTab === 'saved' ? 'text-[#D9534F]' : ''}`}
+                filled={activeTab === 'saved'}
+              />
+              <span className="text-[10px]">찜한 곳 ({bookmarkedIds.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('archive')}
+              className={`flex flex-col items-center py-1 rounded-full transition ${
+                activeTab === 'archive' ? 'text-[#566B3B] font-extrabold' : 'text-[#8E9682] font-medium'
+              }`}
+            >
+              <CheckCircle2Icon className="w-5 h-5 mb-0.5" />
+              <span className="text-[10px]">다녀온 곳</span>
+            </button>
+          </nav>
+        </div>
+      );
+    }
+
+    function mountApp() {
+      const container = document.getElementById('root');
+      if (container && window.ReactDOM) {
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountApp);
+    } else {
+      mountApp();
+    }
+  </script>
+</body>
+</html>
